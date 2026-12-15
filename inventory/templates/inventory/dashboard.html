@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Inventory System{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        overflow-x: hidden;
+    }
+    
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #d00a0a 0%, #8d2d3f 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+    
+    .stat-card {
+        border-left: 4px solid;
+        transition: transform 0.2s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .table-responsive {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .badge-low-stock {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <!-- Navigation -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'stock_movements' %}">
+                            <i class="bi bi-arrow-left-right"></i> Stock Movements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" data-bs-toggle="collapse" href="#categoriesMenu" role="button">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    
+                        <div class="collapse ms-3" id="categoriesMenu">
+                            {% for category in categories %}
+                                <a href="{% url 'categories_list' %}?category={{ category.id }}"
+                                   class="sidebar-link small py-1">
+                                    <i class="bi bi-folder"></i> {{ category.name }}
+                                </a>
+                            {% empty %}
+                                <span class="text-white small ms-3">No categories</span>
+                            {% endfor %}
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'customers_list' %}">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    {% if request.user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'settings' %}">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Navbar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Dashboard</h1>
+                
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown" style="background-color: #6beab7c9">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'change_password' %}"><i class="bi bi-key"></i> Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <!-- Today's Revenue -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #28a745; background-color:#20ae4f45">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Today's Revenue</p>
+                                    <h3 class="mb-0">Rs. {{ today_revenue|floatformat:2|default:"0.00" }}</h3>
+                                </div>
+                                <div class="text-success">
+                                    <i class="bi bi-cash-stack" style="font-size: 2.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if can_view_financials %}
+                <!-- Monthly Revenue -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #17a2b8; background-color:#3392ca45">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Monthly Revenue</p>
+                                    <h3 class="mb-0">Rs. {{ monthly_revenue|floatformat:2|default:"0.00" }}</h3>
+                                </div>
+                                <div class="text-info">
+                                    <i class="bi bi-graph-up-arrow" style="font-size: 2.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Total Products -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #007bff; background-color:#31479c45;"">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Total Products</p>
+                                    <h3 class="mb-0">{{ total_products }}</h3>
+                                </div>
+                                <div class="text-primary">
+                                    <i class="bi bi-box-seam" style="font-size: 2.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Sales -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #ffc107; background-color:#81932745;"">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Today's Sales</p>
+                                    <h3 class="mb-0">{{ today_sales }}</h3>
+                                </div>
+                                <div class="text-warning">
+                                    <i class="bi bi-cart-check" style="font-size: 2.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Items -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #dc3545; background-color:#b6474745">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Low Stock Items</p>
+                                    <h3 class="mb-0">{{ low_stock_count }}</h3>
+                                </div>
+                                <div class="text-danger">
+                                    <i class="bi bi-exclamation-triangle" style="font-size: 2.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Customers -->
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card border-0 shadow-sm" style="border-left-color: #6f42c1; background-color:#9866d045">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <p class="text-muted mb-1">Total Customers</p>
+                                    <h3 class="mb-0">{{ total_customers }}</h3>
+                                </div>
+                                <div class="text-purple">
+                                    <i class="bi bi-people" style="font-size: 2.5rem; color: #6f42c1;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Sales Table -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header" style="background-color: #ecefdc">
+                            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Sales</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Sale #</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Payment Method</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if recent_sales %}
+                                            {% for sale in recent_sales %}
+                                            <tr>
+                                                <td><strong>{{ sale.sale_number }}</strong></td>
+                                                <td>
+                                                    {% if sale.customer %}
+                                                        {{ sale.customer.name }}
+                                                    {% else %}
+                                                        {{ sale.customer_name|default:"Walk-in Customer" }}
+                                                    {% endif %}
+                                                </td>
+                                                <td><strong>Rs. {{ sale.total_amount }}</strong></td>
+                                                <td>
+                                                    <span class="badge bg-primary">{{ sale.get_payment_method_display }}</span>
+                                                </td>
+                                                <td>{{ sale.sale_date|date:"M d, Y h:i A" }}</td>
+                                                <td>
+                                                    <a href="{% url 'sale_detail' sale.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted py-4">
+                                                    <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                                                    <p class="mt-2">No sales yet. Create your first sale!</p>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alerts Table -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header" style="background-color: #ecefdc">
+                            <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-danger"></i> Low Stock Alerts</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>SKU</th>
+                                            <th>Category</th>
+                                            <th>Current Stock</th>
+                                            <th>Reorder Level</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if low_stock_products %}
+                                            {% for product in low_stock_products %}
+                                            <tr>
+                                                <td><strong>{{ product.name }}</strong></td>
+                                                <td>{{ product.sku }}</td>
+                                                <td>{{ product.category.name }}</td>
+                                                <td>
+                                                    <span class="badge bg-danger">{{ product.quantity }}</span>
+                                                </td>
+                                                <td>{{ product.reorder_level }}</td>
+                                                <td>
+                                                    <span class="badge bg-warning badge-low-stock">
+                                                        <i class="bi bi-exclamation-circle"></i> Low Stock
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a href="{% url 'purchase_create' %}?product_id={{ product.id }}" class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-plus-circle"></i> Restock
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="7" class="text-center text-muted py-4">
+                                                    <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                                                    <p class="mt-2">All products are well stocked!</p>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Stock Movements - Inventory System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <!-- Navigation -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link active" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'stock_movements' %}">
+                            <i class="bi bi-arrow-left-right"></i> Stock Movements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'customers_list' %}">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Settings at bottom -->
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'settings' %}">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-arrow-left-right"></i> Stock Movements
+                </h1>
+                
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'change_password' %}"><i class="bi bi-key"></i> Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm" style="border-left: 4px solid #007bff;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Total Movements</p>
+                            <h3 class="mb-0">{{ total_movements }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm" style="border-left: 4px solid #28a745;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Stock In</p>
+                            <h3 class="mb-0 text-success">{{ stock_in }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm" style="border-left: 4px solid #dc3545;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Stock Out</p>
+                            <h3 class="mb-0 text-danger">{{ stock_out }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="GET" action="{% url 'stock_movements' %}">
+                        <div class="row">
+                            <!-- Product Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">Filter by Product</label>
+                                <select name="product" class="form-select">
+                                    <option value="">All Products</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}" {% if product_filter == product.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ product.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Type Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">Filter by Type</label>
+                                <select name="type" class="form-select">
+                                    <option value="">All Types</option>
+                                    <option value="IN" {% if type_filter == 'IN' %}selected{% endif %}>Stock In</option>
+                                    <option value="OUT" {% if type_filter == 'OUT' %}selected{% endif %}>Stock Out</option>
+                                    <option value="RETURN" {% if type_filter == 'RETURN' %}selected{% endif %}>Return</option>
+                                    <option value="DAMAGE" {% if type_filter == 'DAMAGE' %}selected{% endif %}>Damage</option>
+                                    <option value="ADJUSTMENT" {% if type_filter == 'ADJUSTMENT' %}selected{% endif %}>Adjustment</option>
+                                </select>
+                            </div>
+
+                            <!-- Date Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">Filter by Date</label>
+                                <input type="date" name="date" class="form-select" value="{{ date_filter }}">
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-funnel"></i> Filter
+                                    </button>
+                                    <a href="{% url 'stock_movements' %}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x"></i> Clear
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Stock Movements Table -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list"></i> Movement History
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Product</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Notes</th>
+                                    <th>By User</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if movements %}
+                                    {% for movement in movements %}
+                                    <tr>
+                                        <td>
+                                            <small>{{ movement.date_created|date:"M d, Y" }}</small><br>
+                                            <small class="text-muted">{{ movement.date_created|time:"h:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            <strong>{{ movement.product.name }}</strong><br>
+                                            <small class="text-muted">{{ movement.product.sku }}</small>
+                                        </td>
+                                        <td>
+                                            {% if movement.movement_type == 'IN' %}
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-arrow-down"></i> Stock In
+                                                </span>
+                                            {% elif movement.movement_type == 'OUT' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-arrow-up"></i> Stock Out
+                                                </span>
+                                            {% elif movement.movement_type == 'RETURN' %}
+                                                <span class="badge bg-info">
+                                                    <i class="bi bi-arrow-return-left"></i> Return
+                                                </span>
+                                            {% elif movement.movement_type == 'DAMAGE' %}
+                                                <span class="badge bg-warning">
+                                                    <i class="bi bi-exclamation-triangle"></i> Damage
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">
+                                                    <i class="bi bi-gear"></i> Adjustment
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if movement.movement_type == 'IN' or movement.movement_type == 'RETURN' %}
+                                                <strong class="text-success">+{{ movement.quantity }}</strong>
+                                            {% else %}
+                                                <strong class="text-danger">-{{ movement.quantity }}</strong>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ movement.notes|default:"—" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if movement.created_by %}
+                                                <small>{{ movement.created_by.username }}</small>
+                                            {% else %}
+                                                <small class="text-muted">System</small>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                            <p class="mt-2">No stock movements found.</p>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Inventory System{% endblock %}
+
+{% block extra_css %}
+<style>
+    html, body {
+        height: 100%;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .register-wrapper {
+        min-height: 100vh;
+        max-height: 100vh;
+        overflow-y: auto;  /* Allow scroll if form is very long */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .register-card {
+        max-height: 95vh;
+        overflow-y: auto;
+        border: none;
+        border-radius: 15px;
+        margin: 20px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <!-- Logo/Title -->
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-plus text-success" style="font-size: 3rem;"></i>
+                        <h2 class="mt-2">Create Account</h2>
+                        <p class="text-muted">Register for a new account</p>
+                    </div>
+
+                    <!-- Error Messages -->
+                    {% if form.errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Please correct the errors below:</strong>
+                            <ul class="mb-0 mt-2">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    <!-- Register Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person-fill"></i> Username
+                            </label>
+                            <input type="text" class="form-control" 
+                                   id="username" name="username" 
+                                   value="{{ form.username.value|default:'' }}"
+                                   placeholder="Choose a username" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <i class="bi bi-envelope-fill"></i> Email                             
+                            </label>
+
+                            <input type="email" class="form-control" 
+                                   id="email" name="email" 
+                                   value="{{ form.email.value|default:'' }}"
+                                   placeholder="your@email.com" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password1" class="form-label">
+                                    <i class="bi bi-lock-fill"></i> Password
+                                </label>
+                                <input type="password" class="form-control" 
+                                       id="password1" name="password1" 
+                                       placeholder="Enter password" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="password2" class="form-label">
+                                    <i class="bi bi-lock-fill"></i> Confirm Password
+                                </label>
+                                <input type="password" class="form-control" 
+                                       id="password2" name="password2" 
+                                       placeholder="Confirm password" required>
+                            </div>
+                        </div>
+
+                        <!-- <div class="alert alert-info">
+                            <small>
+                                <i class="bi bi-info-circle-fill"></i> 
+                                Your password must contain at least 8 characters and can't be entirely numeric.
+                            </small>
+                        </div> -->
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-person-check-fill"></i> Register
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Already have an account? 
+                            <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

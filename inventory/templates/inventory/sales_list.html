@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sales - Inventory System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+                <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <!-- Navigation -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'stock_movements' %}">
+                            <i class="bi bi-arrow-left-right"></i> Stock Movements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'customers_list' %}">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'settings' %}">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+           
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-cart-check"></i> Sales Management
+                </h1>
+                
+                
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'change_password' %}"><i class="bi bi-key"></i> Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+           
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+           
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card shadow-sm" style="border-left: 4px solid #28a745;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Today's Sales</p>
+                            <h3 class="mb-0">{{ today_sales }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm" style="border-left: 4px solid #17a2b8;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Today's Revenue</p>
+                            <h3 class="mb-0">Rs. {{ today_revenue|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm" style="border-left: 4px solid #007bff;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Total Sales</p>
+                            <h3 class="mb-0">{{ total_sales }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm" style="border-left: 4px solid #ffc107;">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Total Revenue</p>
+                            <h3 class="mb-0">Rs. {{ total_revenue|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+         
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="GET" action="{% url 'sales_list' %}">
+                        <div class="row g-3">
+                            <!-- Search and Date Group -->
+                            <div class="col-md-9">
+                                <div class="row g-2">
+                                    <div class="col-md-5">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                            <input type="text" id="salesSearch" name="search" class="form-control" placeholder="Search sales..." value="{{ search_query }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+                                            <input type="date" name="date" class="form-control" value="{{ date_filter }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="btn-group w-100">
+                                            <button class="btn btn-primary" type="submit">Filter</button>
+                                            <a href="{% url 'sales_list' %}" class="btn btn-outline-secondary">Clear</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Button Group -->
+                            <div class="col-md-3 text-end border-start">
+                                <a href="{% url 'sale_create' %}" class="btn btn-success h-100 d-inline-flex align-items-center">
+                                    <i class="bi bi-plus-circle me-2"></i> New Sale
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sales Table -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list"></i> Sales History
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="salesTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Sale</th>
+                                    <th>Date & Time</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Payment</th>
+                                    <th>Sold By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody">
+                                {% if sales %}
+                                    {% for sale in sales %}
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                <a href="{% url 'sale_detail' sale.id %}" class="text-decoration-none">
+                                                    {{ sale.sale_number }}
+                                                </a>
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <small>{{ sale.sale_date|date:"M d, Y" }}</small><br>
+                                            <small class="text-muted">{{ sale.sale_date|time:"h:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if sale.customer %}
+                                                {{ sale.customer.name }}
+                                            {% elif sale.customer_name %}
+                                                {{ sale.customer_name }}
+                                            {% else %}
+                                                <span class="text-muted">Walk-in</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ sale.items.count }} item{{ sale.items.count|pluralize }}</span>
+                                            <span class="d-none">{% for item in sale.items.all %}{{ item.product.name }} {{ item.product.sku }} {% endfor %}</span>
+                                        </td>
+                                        <td>
+                                            <strong class="text-success">Rs. {{ sale.total_amount|floatformat:2 }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ sale.get_payment_method_display }}</span>
+                                        </td>
+                                        <td>
+                                            <small>{{ sale.sold_by.username }}</small>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'sale_detail' sale.id %}" 
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="View Receipt">
+                                                <i class="bi bi-receipt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                            <p class="mt-2">No sales yet.</p>
+                                            <a href="{% url 'sale_create' %}" class="btn btn-success">
+                                                Create Your First Sale
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                </div>
+
+                </main>
+                </div>
+                </div>
+
+                <style>
+                #sidebar {
+                min-height: 100vh;
+                background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+                }
+
+                .sidebar-link {
+                color: rgba(255, 255, 255, 0.8);
+                text-decoration: none;
+                padding: 12px 20px;
+                display: block;
+                border-radius: 8px;
+                margin: 5px 15px;
+                transition: all 0.3s;
+                }
+
+                .sidebar-link:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                transform: translateX(5px);
+                }
+
+                .sidebar-link.active {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+                }
+                </style>
+
+                <script>
+                // Live Search Functionality
+                document.getElementById('salesSearch').addEventListener('input', function() {
+                const searchText = this.value.toLowerCase().trim();
+                const tableRows = document.querySelectorAll('#salesTableBody tr');
+                let found = false;
+
+                tableRows.forEach(row => {
+                    // Skip the "No sales yet" row if it's the empty state
+                    if (row.cells.length < 2) return;
+
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchText)) {
+                        row.style.display = '';
+                        found = true;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                });
+                </script>
+                {% endblock %}

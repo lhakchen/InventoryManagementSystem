@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Category - Inventory System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-plus-circle"></i> Add New Category
+                </h1>
+                
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Add Form -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Category Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST">
+                                {% csrf_token %}
+                                
+                                <!-- Category Name -->
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">
+                                        Category Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control form-control-lg" 
+                                           id="name" 
+                                           name="name" 
+                                           placeholder="e.g., Electronics, Furniture, Stationery" 
+                                           required 
+                                           autofocus>
+                                    <small class="text-muted">Must be unique</small>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">
+                                        Description <span class="text-muted">(Optional)</span>
+                                    </label>
+                                    <textarea class="form-control" 
+                                              id="description" 
+                                              name="description" 
+                                              rows="4" 
+                                              placeholder="Brief description of this category..."></textarea>
+                                </div>
+
+                                <!-- Buttons -->
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="bi bi-check-circle"></i> Add Category
+                                    </button>
+                                    <a href="{% url 'categories_list' %}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Panel -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-info-circle text-info"></i> About Categories
+                            </h6>
+                            <p class="small">
+                                Categories help you organize products into logical groups.
+                            </p>
+                            <ul class="small">
+                                <li>Category names must be unique</li>
+                                <li>Good examples: Electronics, Furniture, Stationery, Food</li>
+                                <li>You can add products to a category later</li>
+                                <li>Categories with products cannot be deleted</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Examples -->
+                    <div class="card shadow-sm mt-3">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-lightbulb text-warning"></i> Suggestions
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-secondary">Electronics</span>
+                                <span class="badge bg-secondary">Furniture</span>
+                                <span class="badge bg-secondary">Stationery</span>
+                                <span class="badge bg-secondary">Food & Beverages</span>
+                                <span class="badge bg-secondary">Clothing</span>
+                                <span class="badge bg-secondary">Sports Equipment</span>
+                                <span class="badge bg-secondary">Books</span>
+                                <span class="badge bg-secondary">Toys</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+{% endblock %}

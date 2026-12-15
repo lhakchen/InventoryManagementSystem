@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers - Inventory System{% endblock %}
+
+{% block content %}
+<style>
+    /* Styles copied from dashboard.html for sidebar consistency */
+    body {
+        overflow-x: hidden;
+    }
+    
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #0734b0 0%, #402d8d 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    /* Existing styles for customer list */
+    .card-header {
+        background-color: #f0f2f5;
+    }
+    .table thead {
+        background-color: #e9ecef;
+    }
+    .btn-primary-custom {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: white;
+    }
+    .btn-primary-custom:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+               <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <!-- Navigation -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'stock_movements' %}">
+                            <i class="bi bi-arrow-left-right"></i> Stock Movements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'customers_list' %}">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Settings at bottom -->
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'settings' %}">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="bi bi-people-fill text-primary"></i> Customer Management</h1>
+                <div class="btn-toolbar mb-2 mb-md-0 d-flex gap-2 align-items-center">
+                    <a href="{% url 'customer_add' %}" class="btn btn-primary btn-primary-custom">
+                        <i class="bi bi-plus-circle"></i> Add New Customer
+                    </a>
+                    <!-- Profile Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.is_superuser %}
+                                <li><a class="dropdown-item" href="{% url 'change_password' %}"><i class="bi bi-key"></i> Change Password</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% if messages %}
+            <div class="row">
+                <div class="col-12">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> All Customers</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Phone / Email</th>
+                                    <th scope="col">Total Purchases (Rs.)</th>
+                                    <th scope="col">Purchase Count</th>
+                                    <th scope="col">Last Purchase Date</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for customer in customers %}
+                                <tr>
+                                    <td><strong>{{ customer.name }}</strong></td>
+                                    <td>
+                                        <div>{{ customer.phone }}</div>
+                                        <small class="text-muted">{{ customer.email|default:"" }}</small>
+                                    </td>
+                                    <td class="text-end">{{ customer.total_purchases|floatformat:2 }}</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary rounded-pill">{{ customer.purchase_count }}</span>
+                                    </td>
+                                    <td>{{ customer.last_purchase_date|date:"M d, Y"|default:"<span class='text-muted'>N/A</span>" }}</td>
+                                    <td>
+                                        <a href="{% url 'customer_edit' customer.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                                        <p class="mt-2">No customers found. Add your first customer!</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

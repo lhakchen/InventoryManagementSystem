@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Product - Inventory System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-plus-circle"></i> Add New Product
+                </h1>
+                
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Add Product Form -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Product Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <!-- Product Name -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="name" class="form-label">
+                                            Product Name <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="name" 
+                                               name="name" 
+                                               placeholder="e.g., Dell Laptop" 
+                                               required>
+                                        <small class="text-muted">Full product name</small>
+                                    </div>
+                                    
+                                    <!-- SKU -->
+                                    <div class="col-md-6">
+                                        <label for="sku" class="form-label">
+                                            SKU (Stock Keeping Unit) <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="sku" 
+                                               name="sku" 
+                                               placeholder="e.g., LAP-001" 
+                                               required>
+                                        <small class="text-muted">Unique product code</small>
+                                    </div>
+                                </div>
+
+                                <!-- Category & Supplier -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="category" class="form-label">
+                                            Category <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select" id="category" name="category" required>
+                                            <option value="">-- Select Category --</option>
+                                            {% for category in categories %}
+                                            <option value="{{ category.id }}">{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="supplier" class="form-label">
+                                            Supplier <span class="text-muted">(Optional)</span>
+                                        </label>
+                                        <select class="form-select" id="supplier" name="supplier">
+                                            <option value="">-- Select Supplier --</option>
+                                            {% for supplier in suppliers %}
+                                            <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">
+                                        Description <span class="text-muted">(Optional)</span>
+                                    </label>
+                                    <textarea class="form-control" 
+                                              id="description" 
+                                              name="description" 
+                                              rows="3" 
+                                              placeholder="Product details, specifications, etc."></textarea>
+                                </div>
+
+                                <!-- Quantity & Price -->
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label for="quantity" class="form-label">
+                                            Initial Quantity
+                                        </label>
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="quantity" 
+                                               name="quantity" 
+                                               min="0" 
+                                               value="0">
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <label for="unit_price" class="form-label">
+                                            Unit Price (Rs.) <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="unit_price" 
+                                               name="unit_price" 
+                                               min="0" 
+                                               step="0.01" 
+                                               placeholder="0.00" 
+                                               required>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <label for="reorder_level" class="form-label">
+                                            Reorder Level
+                                        </label>
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="reorder_level" 
+                                               name="reorder_level" 
+                                               min="1" 
+                                               value="10">
+                                        <small class="text-muted">Low stock alert threshold</small>
+                                    </div>
+                                </div>
+
+                                <!-- Product Image -->
+                                <div class="mb-3">
+                                    <label for="image" class="form-label">
+                                        Product Image <span class="text-muted">(Optional)</span>
+                                    </label>
+                                    <input type="file" 
+                                           class="form-control" 
+                                           id="image" 
+                                           name="image" 
+                                           accept="image/*">
+                                    <small class="text-muted">JPG, PNG, GIF (Max 5MB)</small>
+                                </div>
+
+                                <!-- Form Buttons -->
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="bi bi-check-circle"></i> Add Product
+                                    </button>
+                                    
+                                    <a href="{% url 'products_list' %}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Panel -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-info-circle text-primary"></i> Tips
+                            </h6>
+                            <ul class="small">
+                                <li><strong>SKU</strong> must be unique for each product</li>
+                                <li><strong>Category</strong> helps organize products</li>
+                                <li><strong>Reorder Level</strong> triggers low stock alerts</li>
+                                <li><strong>Initial Quantity</strong> can be 0 (add stock later)</li>
+                                <li>Fields marked with <span class="text-danger">*</span> are required</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card shadow-sm mt-3">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-bar-chart text-success"></i> Quick Stats
+                            </h6>
+                            <p class="mb-1 small">
+                                <strong>Total Categories:</strong> 
+                                <span class="badge bg-primary">{{ categories|length }}</span>
+                            </p>
+                            <p class="mb-0 small">
+                                <strong>Suppliers:</strong> 
+                                <span class="badge bg-info">{{ suppliers|length }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+{% endblock %}

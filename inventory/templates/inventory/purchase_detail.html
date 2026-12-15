@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Purchase {{ purchase.purchase_number }} - Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse d-print-none">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link active" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom d-print-none">
+                <h1 class="h2">
+                    <i class="bi bi-receipt"></i> Purchase Details
+                </h1>
+                
+                <div>
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <a href="{% url 'purchases_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Purchase Details -->
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-5">
+                            <!-- Header -->
+                            <div class="text-center mb-4">
+                                <h2>PURCHASE ORDER</h2>
+                                <p class="text-muted mb-0">{{ purchase.purchase_number }}</p>
+                                <hr>
+                            </div>
+
+                            <!-- Purchase Info -->
+                            <div class="row mb-4">
+                                <div class="col-6">
+                                    <strong>Purchase #:</strong> {{ purchase.purchase_number }}<br>
+                                    <strong>Date:</strong> {{ purchase.purchase_date|date:"M d, Y" }}<br>
+                                    <strong>Time:</strong> {{ purchase.purchase_date|time:"h:i A" }}
+                                </div>
+                                <div class="col-6 text-end">
+                                    <strong>Supplier:</strong> {{ purchase.supplier.name }}<br>
+                                    <strong>Contact:</strong> {{ purchase.supplier.phone }}<br>
+                                    <strong>Purchased By:</strong> {{ purchase.purchased_by.username }}
+                                </div>
+                            </div>
+
+                            <!-- Items Table -->
+                            <table class="table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Unit Cost</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr>
+                                        <td>{{ item.product.name }}</td>
+                                        <td><small>{{ item.product.sku }}</small></td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end">Rs. {{ item.unit_cost|floatformat:2 }}</td>
+                                        <td class="text-end">Rs. {{ item.subtotal|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                            <hr>
+
+                            <!-- Totals -->
+                            <div class="row">
+                                <div class="col-6"></div>
+                                <div class="col-6">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Total Amount:</strong></td>
+                                            <td class="text-end"><h5>Rs. {{ purchase.total_amount|floatformat:2 }}</h5></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Amount Paid:</td>
+                                            <td class="text-end">Rs. {{ purchase.amount_paid|floatformat:2 }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Balance:</strong></td>
+                                            <td class="text-end">
+                                                <strong class="text-danger">Rs. {{ purchase.balance|floatformat:2 }}</strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Payment Status:</strong></td>
+                                            <td class="text-end">
+                                                {% if purchase.payment_status == 'PAID' %}
+                                                <span class="badge bg-success">Paid</span>
+                                                {% elif purchase.payment_status == 'PARTIAL' %}
+                                                <span class="badge bg-warning">Partially Paid</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Unpaid</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            {% if purchase.notes %}
+                            <div class="alert alert-info mt-3">
+                                <strong>Notes:</strong> {{ purchase.notes }}
+                            </div>
+                            {% endif %}
+
+                            <!-- Footer -->
+                            <div class="text-center mt-4 pt-4 border-top">
+                                <small class="text-muted">Purchase Order - {{ purchase.purchase_number }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        
+        .card, .card * {
+            visibility: visible;
+        }
+        
+        .card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        
+        .d-print-none {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}

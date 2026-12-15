@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Inventory System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Lock body and html to viewport height */
+    html, body {
+        height: 100%;
+        overflow: hidden;  /* Prevents scrolling */
+        margin: 0;
+        padding: 0;
+    }
+    
+    /* Make container fill screen */
+    .login-container {
+        min-height: 100vh;  /* 100% of viewport height */
+        max-height: 100vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Ensure card doesn't exceed screen */
+    .login-card {
+        max-height: 95vh;  /* 95% of viewport height */
+        overflow-y: auto;  /* Scroll inside card if needed */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="container">
+        <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <!-- Logo/Title -->
+                    <div class="text-center mb-4">
+                        <i class="bi bi-box-seam text-primary" style="font-size: 3rem;"></i>
+                        <h2 class="mt-2">Inventory Management System</h2>
+                        <h6 class="mt-1">YOUR DIGITAL MANAGER</h6>
+                        <p class="text-muted">Login to your account</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger fade show d-flex align-items-center py-1 px-2" role="alert">
+                                <div class="flex-grow-1">{{ message }}</div>
+                                <button type="button" class="btn-close btn-close-black" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Login Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person-fill"></i> Username
+                            </label>
+                            <input type="text" class="form-control form-control-lg" 
+                                   id="username" name="username" 
+                                   placeholder="Enter username" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock-fill"></i> Password
+                            </label>
+                            <input type="password" class="form-control form-control-lg" 
+                                   id="password" name="password" 
+                                   placeholder="Enter password" required>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Register Link -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Don't have an account? 
+                            <a href="{% url 'register' %}" class="text-decoration-none">Register here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

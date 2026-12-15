@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}New Sale - POS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+               <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <!-- Navigation -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'stock_movements' %}">
+                            <i class="bi bi-arrow-left-right"></i> Stock Movements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'categories_list' %}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'customers_list' %}">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Settings at bottom -->
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'settings' %}">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-cart-plus"></i> Point of Sale (POS)
+                </h1>
+                
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Left: Product Selection -->
+                <div class="col-lg-7">
+                    <!-- Product Search -->
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <label class="form-label">
+                                <i class="bi bi-search"></i> Search Product
+                            </label>
+                            <input type="text" 
+                                   id="product-search" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Type product name or SKU..." 
+                                   autocomplete="off">
+                            
+                            <!-- Search Results Dropdown -->
+                            <div id="search-results" class="list-group mt-2" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Shopping Cart -->
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-cart"></i> Shopping Cart
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="cart-items">
+                                <p class="text-muted text-center py-4">
+                                    <i class="bi bi-cart-x" style="font-size: 2rem;"></i><br>
+                                    Cart is empty. Search and add products above.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Checkout -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm sticky-top" style="top: 20px;">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-cash-coin"></i> Checkout
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Customer Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Customer</label>
+                                <select id="customer-select" class="form-select">
+                                    <option value="">Walk-in Customer</option>
+                                    <option value="">Member</option>
+                                    {% for customer in customers %}
+                                    <option value="{{ customer.id }}">{{ customer.name }} - {{ customer.phone }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Or enter name below</small>
+                            </div>
+
+                            <!-- Walk-in Customer Name -->
+                            <div class="mb-3">
+                                <label class="form-label">Customer Name (Optional)</label>
+                                <input type="text" 
+                                       id="customer-name" 
+                                       class="form-control" 
+                                       placeholder="e.g., John Doe">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="int" 
+                                       id="customer-number" 
+                                       class="form-control" 
+                                       placeholder="Enter phone number">
+                            </div>
+
+                            <!-- Payment Method -->
+                            <div class="mb-3">
+                                <label class="form-label">Payment Method</label>
+                                <select id="payment-method" class="form-select">
+                                    <option value="CASH">Cash</option>
+                                    <option value="CARD">Card</option>
+                                    <option value="MOBILE">Mobile Payment</option>
+                                    <option value="CREDIT">Credit</option>
+                                </select>
+                            </div>
+
+                            <hr>
+
+                            <!-- Summary -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal:</span>
+                                    <strong id="subtotal">Rs. 0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><strong>Total:</strong></span>
+                                    <strong class="text-success" id="total">Rs. 0.00</strong>
+                                </div>
+                            </div>
+
+                            <!-- Amount Paid -->
+                            <div class="mb-3">
+                                <label class="form-label">Amount Paid</label>
+                                <input type="number" 
+                                       id="amount-paid" 
+                                       class="form-control form-control-lg" 
+                                       min="0" 
+                                       step="0.01" 
+                                       placeholder="0.00">
+                            </div>
+
+                            <!-- Change -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Change:</span>
+                                    <strong id="change" class="text-info">Rs. 0.00</strong>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <!-- Buttons -->
+                            <button id="complete-sale-btn" 
+                                    class="btn btn-success btn-lg w-100 mb-2" 
+                                    disabled>
+                                <i class="bi bi-check-circle"></i> Complete Sale
+                            </button>
+                            <button id="clear-cart-btn" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash"></i> Clear Cart
+                            </button>
+
+                            <!-- Back to Sales -->
+                            <a href="{% url 'sales_list' %}" class="btn btn-outline-secondary w-100 mt-2">
+                                <i class="bi bi-arrow-left"></i> Back to Sales List
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .cart-item {
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+    }
+
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+
+    #search-results .list-group-item {
+        cursor: pointer;
+    }
+
+    #search-results .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<!-- JavaScript for POS functionality -->
+<script>
+// ============================================
+// POS SYSTEM JAVASCRIPT
+// ============================================
+
+// Shopping cart array
+let cart = [];
+
+// Product search functionality
+const searchInput = document.getElementById('product-search');
+const searchResults = document.getElementById('search-results');
+
+// Search products as user types
+searchInput.addEventListener('input', function() {
+    const query = this.value.trim();
+    
+    // Only search if 2+ characters
+    if (query.length < 2) {
+        searchResults.style.display = 'none';
+        return;
+    }
+    
+    // Fetch products from API
+    fetch(`/api/products/search/?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+            displaySearchResults(data.products);
+        })
+        .catch(error => {
+            console.error('Search error:', error);
+        });
+});
+
+// Display search results
+function displaySearchResults(products) {
+    if (products.length === 0) {
+        searchResults.innerHTML = '<div class="list-group-item">No products found</div>';
+        searchResults.style.display = 'block';
+        return;
+    }
+    
+    let html = '';
+    products.forEach(product => {
+        html += `
+            <a href="#" class="list-group-item list-group-item-action" 
+               onclick="addToCart(${product.id}, '${product.name}', ${product.unit_price}, ${product.quantity}); return false;">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>${product.name}</strong>
+                        <small class="text-muted d-block">${product.sku}</small>
+                    </div>
+                    <div class="text-end">
+                        <strong>Rs. ${parseFloat(product.unit_price).toFixed(2)}</strong>
+                        <small class="text-muted d-block">Stock: ${product.quantity}</small>
+                    </div>
+                </div>
+            </a>
+        `;
+    });
+    
+    searchResults.innerHTML = html;
+    searchResults.style.display = 'block';
+}
+
+// Add product to cart
+function addToCart(productId, productName, unitPrice, availableStock) {
+    // Check if product already in cart
+    const existingItem = cart.find(item => item.product_id === productId);
+    
+    if (existingItem) {
+        // Check stock limit
+        if (existingItem.quantity >= availableStock) {
+            alert(`Cannot add more. Only ${availableStock} in stock.`);
+            return;
+        }
+        existingItem.quantity += 1;
+    } else {
+        // Add new item
+        cart.push({
+            product_id: productId,
+            name: productName,
+            unit_price: parseFloat(unitPrice),
+            quantity: 1,
+            available_stock: availableStock
+        });
+    }
+    
+    // Clear search
+    searchInput.value = '';
+    searchResults.style.display = 'none';
+    
+    // Update display
+    updateCartDisplay();
+}
+
+// Update cart display
+function updateCartDisplay() {
+    const cartContainer = document.getElementById('cart-items');
+    
+    if (cart.length === 0) {
+        cartContainer.innerHTML = `
+            <p class="text-muted text-center py-4">
+                <i class="bi bi-cart-x" style="font-size: 2rem;"></i><br>
+                Cart is empty. Search and add products above.
+            </p>
+        `;
+        document.getElementById('complete-sale-btn').disabled = true;
+        updateTotals();
+        return;
+    }
+    
+    let html = '';
+    cart.forEach((item, index) => {
+        const subtotal = item.unit_price * item.quantity;
+        html += `
+            <div class="cart-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="flex-grow-1">
+                        <strong>${item.name}</strong><br>
+                        <small class="text-muted">Rs. ${item.unit_price.toFixed(2)} each</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${index}, -1)">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <span class="mx-2"><strong>${item.quantity}</strong></span>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${index}, 1)">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                    <div class="text-end ms-3" style="min-width: 100px;">
+                        <strong>Rs. ${subtotal.toFixed(2)}</strong>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger ms-2" onclick="removeFromCart(${index})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    cartContainer.innerHTML = html;
+    document.getElementById('complete-sale-btn').disabled = false;
+    updateTotals();
+}
+
+// Update item quantity
+function updateQuantity(index, change) {
+    cart[index].quantity += change;
+    
+    // Check limits
+    if (cart[index].quantity < 1) {
+        cart[index].quantity = 1;
+    }
+    if (cart[index].quantity > cart[index].available_stock) {
+        alert(`Only ${cart[index].available_stock} available in stock.`);
+        cart[index].quantity = cart[index].available_stock;
+    }
+    
+    updateCartDisplay();
+}
+
+// Remove item from cart
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartDisplay();
+}
+
+// Clear entire cart
+document.getElementById('clear-cart-btn').addEventListener('click', function() {
+    if (cart.length === 0) return;
+    
+    if (confirm('Clear entire cart?')) {
+        cart = [];
+        updateCartDisplay();
+    }
+});
+
+// Update totals and change
+function updateTotals() {
+    const total = cart.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0);
+    
+    document.getElementById('subtotal').textContent = `Rs. ${total.toFixed(2)}`;
+    document.getElementById('total').textContent = `Rs. ${total.toFixed(2)}`;
+    
+    calculateChange();
+}
+
+// Calculate change
+const amountPaidInput = document.getElementById('amount-paid');
+amountPaidInput.addEventListener('input', calculateChange);
+
+function calculateChange() {
+    const total = cart.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0);
+    const amountPaid = parseFloat(amountPaidInput.value) || 0;
+    const change = amountPaid - total;
+    
+    document.getElementById('change').textContent = `Rs. ${change.toFixed(2)}`;
+    
+    // Change text color based on value
+    const changeElement = document.getElementById('change');
+    if (change < 0) {
+        changeElement.classList.remove('text-info', 'text-success');
+        changeElement.classList.add('text-danger');
+    } else if (change > 0) {
+        changeElement.classList.remove('text-danger', 'text-info');
+        changeElement.classList.add('text-success');
+    } else {
+        changeElement.classList.remove('text-danger', 'text-success');
+        changeElement.classList.add('text-info');
+    }
+}
+
+// Complete sale
+document.getElementById('complete-sale-btn').addEventListener('click', function() {
+    if (cart.length === 0) {
+        alert('Cart is empty!');
+        return;
+    }
+    
+    const total = cart.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0);
+    const amountPaid = parseFloat(document.getElementById('amount-paid').value) || 0;
+    
+    if (amountPaid < total) {
+        alert('Amount paid is less than total!');
+        return;
+    }
+    
+    // Prepare data
+    const saleData = {
+        cart: cart.map(item => ({
+            product_id: item.product_id,
+            quantity: item.quantity
+        })),
+        customer_id: document.getElementById('customer-select').value || null,
+        customer_name: document.getElementById('customer-name').value || '',
+        payment_method: document.getElementById('payment-method').value,
+        amount_paid: amountPaid,
+        notes: ''
+    };
+    
+    // Disable button
+    const btn = document.getElementById('complete-sale-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+    
+    // Send to server
+    fetch('/sales/new/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify(saleData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Sale completed successfully!');
+            // Redirect to sale detail page
+            window.location.href = `/sales/${data.sale_id}/`;
+        } else {
+            alert('Error: ' + data.error);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle"></i> Complete Sale';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle"></i> Complete Sale';
+    });
+});
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

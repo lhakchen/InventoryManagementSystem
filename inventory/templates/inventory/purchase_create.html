@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}New Purchase - Inventory System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'products_list' %}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'sales_list' %}">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="sidebar-link" href="{% url 'purchases_list' %}">
+                            <i class="bi bi-bag-check"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-bag-plus"></i> New Purchase
+                </h1>
+                
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Left: Product Selection -->
+                <div class="col-lg-7">
+                    <!-- Select Product -->
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <label class="form-label">
+                                <i class="bi bi-box"></i> Select Product
+                            </label>
+                            <select id="product-select" class="form-select form-select-lg">
+                                <option value="">-- Choose Product --</option>
+                                {% for product in products %}
+                                <option value="{{ product.id }}" 
+                                        data-name="{{ product.name }}" 
+                                        data-sku="{{ product.sku }}"
+                                        data-price="{{ product.unit_price }}">
+                                    {{ product.name }} ({{ product.sku }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Cart -->
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-bag"></i> Purchase Items
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="cart-items">
+                                <p class="text-muted text-center py-4">
+                                    <i class="bi bi-bag-x" style="font-size: 2rem;"></i><br>
+                                    No items added. Select products above.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Purchase Details -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm sticky-top" style="top: 20px;">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-info-circle"></i> Purchase Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Supplier Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    Supplier <span class="text-danger">*</span>
+                                </label>
+                                <select id="supplier-select" class="form-select">
+                                    <option value="">-- Select Supplier --</option>
+                                    {% for supplier in suppliers %}
+                                    <option value="{{ supplier.id }}">
+                                        {{ supplier.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="mb-3">
+                                <label class="form-label">Notes (Optional)</label>
+                                <textarea id="notes" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
+                            </div>
+
+                            <hr>
+
+                            <!-- Summary -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Total Items:</span>
+                                    <strong id="total-items">0</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><strong>Total Amount:</strong></span>
+                                    <strong class="text-success" id="total-amount">Rs. 0.00</strong>
+                                </div>
+                            </div>
+
+                            <!-- Amount Paid -->
+                            <div class="mb-3">
+                                <label class="form-label">Amount Paid</label>
+                                <input type="number" 
+                                       id="amount-paid" 
+                                       class="form-control" 
+                                       min="0" 
+                                       step="0.01" 
+                                       placeholder="0.00">
+                                <small class="text-muted">Leave 0 if paying later</small>
+                            </div>
+
+                            <hr>
+
+                            <!-- Buttons -->
+                            <button id="complete-purchase-btn" 
+                                    class="btn btn-success btn-lg w-100 mb-2" 
+                                    disabled>
+                                <i class="bi bi-check-circle"></i> Complete Purchase
+                            </button>
+                            <button id="clear-cart-btn" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash"></i> Clear All
+                            </button>
+
+                            <a href="{% url 'purchases_list' %}" class="btn btn-outline-secondary w-100 mt-2">
+                                <i class="bi bi-arrow-left"></i> Back to Purchases
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<style>
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .cart-item {
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+    }
+
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<!-- JavaScript for Purchase Cart -->
+<script>
+// Purchase cart array
+let cart = [];
+
+// Product selection
+const productSelect = document.getElementById('product-select');
+
+productSelect.addEventListener('change', function() {
+    if (!this.value) return;
+    
+    const option = this.options[this.selectedIndex];
+    const productId = parseInt(this.value);
+    const productName = option.getAttribute('data-name');
+    const productSKU = option.getAttribute('data-sku');
+    const unitPrice = parseFloat(option.getAttribute('data-price'));
+    
+    // Add to cart with default quantity and cost
+    addToCart(productId, productName, productSKU, unitPrice);
+    
+    // Reset select
+    this.value = '';
+});
+
+// Add product to cart
+function addToCart(productId, productName, productSKU, defaultPrice) {
+    // Check if already in cart
+    const existing = cart.find(item => item.product_id === productId);
+    
+    if (existing) {
+        alert('Product already in cart. Update quantity or cost below.');
+        return;
+    }
+    
+    // Add new item
+    cart.push({
+        product_id: productId,
+        name: productName,
+        sku: productSKU,
+        quantity: 1,
+        unit_cost: defaultPrice
+    });
+    
+    updateCartDisplay();
+}
+
+// Update cart display
+function updateCartDisplay() {
+    const cartContainer = document.getElementById('cart-items');
+    
+    if (cart.length === 0) {
+        cartContainer.innerHTML = `
+            <p class="text-muted text-center py-4">
+                <i class="bi bi-bag-x" style="font-size: 2rem;"></i><br>
+                No items added. Select products above.
+            </p>
+        `;
+        document.getElementById('complete-purchase-btn').disabled = true;
+        updateTotals();
+        return;
+    }
+    
+    let html = '';
+    cart.forEach((item, index) => {
+        const subtotal = item.unit_cost * item.quantity;
+        html += `
+            <div class="cart-item">
+                <div class="mb-2">
+                    <strong>${item.name}</strong><br>
+                    <small class="text-muted">${item.sku}</small>
+                </div>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <label class="form-label small">Quantity</label>
+                        <input type="number" 
+                               class="form-control form-control-sm" 
+                               value="${item.quantity}" 
+                               min="1"
+                               onchange="updateItemQuantity(${index}, this.value)">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">Unit Cost</label>
+                        <input type="number" 
+                               class="form-control form-control-sm" 
+                               value="${item.unit_cost}" 
+                               min="0"
+                               step="0.01"
+                               onchange="updateItemCost(${index}, this.value)">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">Subtotal</label>
+                        <div class="d-flex align-items-center">
+                            <strong class="small">Rs. ${subtotal.toFixed(2)}</strong>
+                            <button class="btn btn-sm btn-outline-danger ms-auto" 
+                                    onclick="removeFromCart(${index})"
+                                    title="Remove">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    cartContainer.innerHTML = html;
+    document.getElementById('complete-purchase-btn').disabled = false;
+    updateTotals();
+}
+
+// Update item quantity
+function updateItemQuantity(index, quantity) {
+    cart[index].quantity = parseInt(quantity) || 1;
+    if (cart[index].quantity < 1) cart[index].quantity = 1;
+    updateCartDisplay();
+}
+
+// Update item cost
+function updateItemCost(index, cost) {
+    cart[index].unit_cost = parseFloat(cost) || 0;
+    updateCartDisplay();
+}
+
+// Remove from cart
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartDisplay();
+}
+
+// Clear cart
+document.getElementById('clear-cart-btn').addEventListener('click', function() {
+    if (cart.length === 0) return;
+    
+    if (confirm('Clear all items?')) {
+        cart = [];
+        updateCartDisplay();
+    }
+});
+
+// Update totals
+function updateTotals() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalAmount = cart.reduce((sum, item) => sum + (item.unit_cost * item.quantity), 0);
+    
+    document.getElementById('total-items').textContent = totalItems;
+    document.getElementById('total-amount').textContent = `Rs. ${totalAmount.toFixed(2)}`;
+}
+
+// Complete purchase
+document.getElementById('complete-purchase-btn').addEventListener('click', function() {
+    if (cart.length === 0) {
+        alert('Cart is empty!');
+        return;
+    }
+    
+    const supplierId = document.getElementById('supplier-select').value;
+    if (!supplierId) {
+        alert('Please select a supplier!');
+        return;
+    }
+    
+    const amountPaid = parseFloat(document.getElementById('amount-paid').value) || 0;
+    
+    // Prepare data
+    const purchaseData = {
+        items: cart.map(item => ({
+            product_id: item.product_id,
+            quantity: item.quantity,
+            unit_cost: item.unit_cost
+        })),
+        supplier_id: supplierId,
+        amount_paid: amountPaid,
+        notes: document.getElementById('notes').value
+    };
+    
+    // Disable button
+    const btn = document.getElementById('complete-purchase-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+    
+    // Send to server
+    fetch('/purchases/new/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify(purchaseData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = data.redirect_url;
+        } else {
+            alert('Error: ' + data.error);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle"></i> Complete Purchase';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle"></i> Complete Purchase';
+    });
+});
+
+// Handle Restock from Dashboard (Auto-add product from URL param)
+window.addEventListener('DOMContentLoaded', (event) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('product_id');
+    
+    if (productId) {
+        const select = document.getElementById('product-select');
+        const option = select.querySelector(`option[value="${productId}"]`);
+        
+        if (option) {
+            const pId = parseInt(productId);
+            const pName = option.getAttribute('data-name');
+            const pSKU = option.getAttribute('data-sku');
+            const pPrice = parseFloat(option.getAttribute('data-price'));
+            
+            addToCart(pId, pName, pSKU, pPrice);
+            
+            // Highlight the added item
+            setTimeout(() => {
+                const items = document.querySelectorAll('.cart-item');
+                if (items.length > 0) {
+                    items[0].style.backgroundColor = '#f8fff9';
+                    items[0].style.transition = 'background-color 1s';
+                    setTimeout(() => { items[0].style.backgroundColor = 'transparent'; }, 1000);
+                }
+            }, 100);
+        }
+    }
+});
+</script>
+{% endblock %}

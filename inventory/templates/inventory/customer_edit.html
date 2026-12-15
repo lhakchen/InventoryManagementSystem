@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Customer - Inventory System{% endblock %}
+
+{% block content %}
+<style>
+    /* Styles for sidebar consistency */
+    body {
+        overflow-x: hidden;
+    }
+    #sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #0734b0 0%, #402d8d 100%);
+    }
+    .sidebar-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 8px;
+        margin: 5px 15px;
+        transition: all 0.3s;
+    }
+    .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+    .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-seam text-white" style="font-size: 2.5rem;"></i>
+                    <h5 class="text-white mt-2">Inventory System</h5>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'products_list' %}"><i class="bi bi-box"></i> Products</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'sales_list' %}"><i class="bi bi-cart-check"></i> Sales</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'analytics' %}"><i class="bi bi-graph-up"></i> Analytics</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'stock_movements' %}"><i class="bi bi-arrow-left-right"></i> Stock Movements</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'categories_list' %}"><i class="bi bi-tags"></i> Categories</a></li>
+                    <li class="nav-item"><a class="sidebar-link active" href="{% url 'customers_list' %}"><i class="bi bi-people"></i> Customers</a></li>
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'purchases_list' %}"><i class="bi bi-bag-check"></i> Purchases</a></li>
+                </ul>
+                <hr class="text-white mt-4">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="sidebar-link" href="{% url 'settings' %}"><i class="bi bi-gear"></i> Settings</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="bi bi-pencil-square"></i> Edit Customer: {{ customer.name }}</h1>
+            </div>
+
+            {% if messages %}
+            <div class="row">
+                <div class="col-12">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow-lg mx-auto" style="max-width: 50rem;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Update Customer Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ customer.name }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="phone" name="phone" value="{{ customer.phone }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ customer.email|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                 <label for="address" class="form-label">Address</label>
+                                 <textarea class="form-control" id="address" name="address" rows="3">{{ customer.address|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Update Customer
+                            </button>
+                            <a href="{% url 'customers_list' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>                            
+{% endblock %}
